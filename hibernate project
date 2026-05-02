@@ -1,0 +1,98 @@
+package com.klef.fsad.exam;
+
+import javax.persistence.*;
+import java.util.Date;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+@Entity
+@Table(name = "hospital")
+class Hospital
+{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(length = 500)
+    private String description;
+
+    @Temporal(TemporalType.DATE)
+    private Date establishedDate;
+
+    @Column(length = 50)
+    private String status;
+
+    public Hospital() {}
+
+    public Hospital(String name, String description, Date establishedDate, String status) {
+        this.name = name;
+        this.description = description;
+        this.establishedDate = establishedDate;
+        this.status = status;
+    }
+
+    // Getters and Setters
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public Date getEstablishedDate() { return establishedDate; }
+    public void setEstablishedDate(Date establishedDate) { this.establishedDate = establishedDate; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    @Override
+    public String toString() {
+        return "Hospital [ID=" + id + ", Name=" + name + ", Description=" + description +
+               ", Date=" + establishedDate + ", Status=" + status + "]";
+    }
+}
+
+public class ClientDemo
+{
+    public static void main(String[] args)
+    {
+        Configuration cfg = new Configuration();
+        cfg.configure("hibernate.cfg.xml");
+        SessionFactory factory = cfg.buildSessionFactory();
+
+        // I. Insert a new record
+        Session session1 = factory.openSession();
+        Transaction tx1 = session1.beginTransaction();
+
+        Hospital hospital = new Hospital("Apollo Hospital",
+                                         "Multi-specialty healthcare provider",
+                                         new Date(),
+                                         "Active");
+
+        session1.save(hospital);
+        tx1.commit();
+        session1.close();
+
+        System.out.println("Hospital record inserted successfully with ID: " + hospital.getId());
+
+        // II. View record based on ID
+        Session session2 = factory.openSession();
+        Hospital retrievedHospital = session2.get(Hospital.class, hospital.getId());
+
+        if (retrievedHospital != null) {
+            System.out.println("Retrieved Record: " + retrievedHospital);
+        } else {
+            System.out.println("No hospital found with ID: " + hospital.getId());
+        }
+
+        session2.close();
+        factory.close();
+    }
+}
